@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="书页之间 · 个人读书分享站：记录读过的好书、摘抄与阅读心得。">
+    <meta name="theme-color" content="#543d2c">
+    <title>书页之间 · 读书分享（首页）</title>
+
+    <!-- 基础样式表：全站共用（style.css） -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- ============================================================
+         首页专属增强样式表（内嵌）
+         在 style.css 的基础上叠加：配色变量 / 纸纹质感 / 卡片动效
+         ============================================================ -->
+    <style>
+        /* ---------- 0. 设计变量：统一配色、圆角、阴影与缓动 ---------- */
+        :root {
+            --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia, "Times New Roman", serif;
+            --ink: #3a3229;
+            --ink-soft: #5d5145;
+            --coffee: #6b4f3a;
+            --deep: #4b3627;
+            --amber: #c07a3f;
+            --gold: #d9a441;
+            --paper: #f7f2ea;
+            --cream: #fffdf8;
+            --line: rgba(107, 79, 58, 0.14);
+            --radius-lg: 18px;
+            --shadow-sm: 0 2px 10px rgba(84, 61, 44, 0.08);
+            --shadow-md: 0 14px 34px -14px rgba(84, 61, 44, 0.34);
+            --shadow-lg: 0 34px 60px -28px rgba(84, 61, 44, 0.48);
+            --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+
+        /* ---------- 1. 页面底色：三层暖色光晕 + 极淡纸纹 ---------- */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            color: var(--ink);
+            background-color: var(--paper);
+            background-image:
+                repeating-linear-gradient(0deg, rgba(107, 79, 58, 0.028) 0 1px, transparent 1px 4px),
+                radial-gradient(1100px 620px at 88% -8%, rgba(217, 164, 65, 0.20), transparent 62%),
+                radial-gradient(900px 520px at -12% 18%, rgba(120, 150, 130, 0.15), transparent 60%),
+                linear-gradient(180deg, #fcf8f2 0%, #f4ece1 55%, #eee3d4 100%);
+            background-attachment: fixed;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            transition: color 0.25s var(--ease);
+        }
+
+        /* 锚点定位时为吸顶导航留出空间 */
+        #intro,
+        #recommend,
+        #aside {
+            scroll-margin-top: 88px;
+        }
+
+        /* ---------- 2. 页头：深棕渐变、点阵底纹与“書”字水印 ---------- */
+        header.site-header {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            padding: clamp(48px, 7vw, 78px) 20px clamp(50px, 7vw, 76px);
+            background-color: var(--deep);
+            background-image:
+                radial-gradient(720px 340px at 50% -30%, rgba(255, 222, 168, 0.30), transparent 70%),
+                linear-gradient(135deg, #3f2c1f 0%, #5a402e 42%, #7a5638 74%, #9a6b3f 100%);
+            box-shadow: inset 0 -1px 0 rgba(255, 226, 178, 0.35),
+                        0 18px 40px -26px rgba(58, 40, 26, 0.9);
+        }
+
+        /* 点阵暗纹 */
+        header.site-header::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255, 240, 214, 0.18) 1px, transparent 1.4px);
+            background-size: 26px 26px;
+            opacity: 0.45;
+            pointer-events: none;
+            mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 78%);
+            -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 78%);
+        }
+
+        /* 大字水印，营造书卷气 */
+        header.site-header::after {
+            content: "書";
+            position: absolute;
+            right: -2%;
+            bottom: -22%;
+            z-index: 1;
+            font-family: var(--serif);
+            font-size: clamp(160px, 34vw, 330px);
+            line-height: 1;
+            color: rgba(255, 246, 230, 0.055);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        header.site-header h1 {
+            position: relative;
+            z-index: 2;
+            font-family: var(--serif);
+            font-size: clamp(30px, 5.2vw, 46px);
+            font-weight: 700;
+            letter-spacing: 0.26em;
+            text-indent: 0.26em;
+            background-image: linear-gradient(180deg, #fffaf0 8%, #ffe7bd 54%, #dfb171 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.28));
+            animation: rise 0.9s var(--ease) backwards;
+        }
+
+        /* 标题下方的金色菱形装饰 */
+        header.site-header h1::after {
+            content: "❖";
+            display: block;
+            margin-top: 16px;
+            font-size: 13px;
+            letter-spacing: normal;
+            -webkit-text-fill-color: #e8b769;
+            color: #e8b769;
+            text-shadow: 0 0 20px rgba(217, 164, 65, 0.65);
+        }
+
+        header.site-header p {
+            position: relative;
+            z-index: 2;
+            margin-top: 4px;
+            font-size: clamp(13px, 1.6vw, 15px);
+            letter-spacing: 0.22em;
+            text-indent: 0.22em;
+            color: #f0dfc7;
+            text-shadow: 0 1px 12px rgba(43, 28, 17, 0.6);
+            animation: rise 0.9s var(--ease) 0.12s backwards;
+        }
+
+        /* ---------- 3. 导航：吸顶 + 毛玻璃 + 金色滑动下划线 ---------- */
+        nav.main-nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background-color: rgba(58, 41, 28, 0.9);
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 60%);
+            -webkit-backdrop-filter: blur(12px) saturate(120%);
+            backdrop-filter: blur(12px) saturate(120%);
+            border-bottom: 1px solid rgba(217, 164, 65, 0.34);
+            box-shadow: 0 10px 24px -18px rgba(43, 28, 17, 0.9);
+        }
+
+        nav.main-nav ul {
+            gap: clamp(4px, 2vw, 22px);
+            padding: 0 12px;
+        }
+
+        nav.main-nav li {
+            margin: 0;
+        }
+
+        nav.main-nav a {
+            position: relative;
+            display: block;
+            padding: 16px 12px;
+            font-size: 15px;
+            letter-spacing: 0.14em;
+            white-space: nowrap;
+            color: #ecdbc5;
+            border-bottom: 0;
+        }
+
+        nav.main-nav a::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            bottom: 9px;
+            width: calc(100% - 24px);
+            height: 2px;
+            border-radius: 2px;
+            background-image: linear-gradient(90deg, transparent, var(--gold), transparent);
+            transform: translateX(-50%) scaleX(0);
+            transform-origin: center;
+            transition: transform 0.35s var(--ease);
+        }
+
+        nav.main-nav a:hover,
+        nav.main-nav a:focus-visible {
+            color: #ffe3ae;
+            border-bottom: 0;
+        }
+
+        nav.main-nav a:hover::after,
+        nav.main-nav a:focus-visible::after {
+            transform: translateX(-50%) scaleX(1);
+        }
+
+        /* 当前页（首页）高亮 */
+        nav.main-nav li:first-child a {
+            color: #ffdca4;
+        }
+
+        nav.main-nav li:first-child a::after {
+            opacity: 0.7;
+            transform: translateX(-50%) scaleX(1);
+        }
+
+        /* ---------- 4. 主体布局 ---------- */
+        main.container {
+            max-width: 1140px;
+            margin: clamp(24px, 4vw, 40px) auto;
+            padding: 0 clamp(14px, 3vw, 24px);
+            gap: clamp(18px, 3vw, 32px);
+            align-items: flex-start;
+        }
+
+        section {
+            animation: rise 0.8s var(--ease) backwards;
+        }
+
+        section + section {
+            margin-top: clamp(28px, 4vw, 40px);
+        }
+
+        /* ---------- 5. 板块标题：金色竖条 + 渐隐分隔线 ---------- */
+        section h2 {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 0 0 18px;
+            margin-bottom: clamp(18px, 2.4vw, 26px);
+            font-family: var(--serif);
+            font-size: clamp(20px, 2.4vw, 24px);
+            letter-spacing: 0.12em;
+            color: var(--deep);
+            border-left: 0;
+        }
+
+        section h2::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 5px;
+            height: 1.15em;
+            border-radius: 4px;
+            transform: translateY(-50%);
+            background-image: linear-gradient(180deg, var(--gold), var(--amber));
+            box-shadow: 0 0 0 4px rgba(192, 122, 63, 0.10);
+        }
+
+        section h2::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background-image: linear-gradient(90deg, rgba(192, 122, 63, 0.45), rgba(192, 122, 63, 0));
+        }
+
+        /* ---------- 6. “关于本站”简介卡片 ---------- */
+        #intro {
+            position: relative;
+            overflow: hidden;
+            padding: clamp(20px, 3vw, 30px) clamp(20px, 3.2vw, 34px);
+            background-color: var(--cream);
+            background-image: linear-gradient(135deg, #fffdf8 0%, #fbf3e7 62%, #f7ecdc 100%);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+        }
+
+        #intro::before {
+            content: "“";
+            position: absolute;
+            right: 16px;
+            top: -26px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 150px;
+            line-height: 1;
+            color: rgba(192, 122, 63, 0.10);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        #intro p {
+            position: relative;
+            font-size: 15.5px;
+            line-height: 2;
+            color: var(--ink-soft);
+            text-align: justify;
+            text-justify: inter-ideograph;
+        }
+
+        /* ---------- 7. 书籍卡片：编号、顶部彩条、悬浮抬升 ---------- */
+        .book-list {
+            counter-reset: book;
+            gap: clamp(16px, 2.2vw, 24px);
+        }
+
+        article.book-card {
+            --accent: #c07a3f;
+            --accent-soft: #e6b981;
+            counter-increment: book;
+            position: relative;
+            overflow: hidden;
+            padding: clamp(18px, 2.4vw, 24px);
+            background-color: var(--cream);
+            background-image: linear-gradient(160deg, #fffefb 0%, #fdf7ee 100%);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.45s var(--ease),
+                        box-shadow 0.45s var(--ease),
+                        border-color 0.45s var(--ease);
+            animation: rise 0.75s var(--ease) backwards;
+        }
+
+        /* 三张卡片各用一款点缀色，暖调统一又不单调 */
+        article.book-card:nth-child(1) {
+            --accent: #c07a3f;
+            --accent-soft: #e6b981;
+            animation-delay: 0.06s;
+        }
+
+        article.book-card:nth-child(2) {
+            --accent: #a35d4e;
+            --accent-soft: #dca593;
+            animation-delay: 0.16s;
+        }
+
+        article.book-card:nth-child(3) {
+            --accent: #6f8a6a;
+            --accent-soft: #b6c8a8;
+            animation-delay: 0.26s;
+        }
+
+        /* 顶部细彩条 */
+        article.book-card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 3px;
+            background-image: linear-gradient(90deg, var(--accent), var(--accent-soft));
+            transform: scaleX(0.28);
+            transform-origin: left;
+            transition: transform 0.5s var(--ease);
+        }
+
+        /* 右下角的大号序号 01 / 02 / 03 */
+        article.book-card::after {
+            content: "0" counter(book);
+            position: absolute;
+            right: 12px;
+            top: 2px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 48px;
+            line-height: 1;
+            color: var(--accent);
+            opacity: 0.13;
+            pointer-events: none;
+            transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+        }
+
+        article.book-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(192, 122, 63, 0.38);
+            box-shadow: var(--shadow-lg);
+        }
+
+        article.book-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        article.book-card:hover::after {
+            opacity: 0.22;
+            transform: translateY(3px);
+        }
+
+        article.book-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 8px;
+            font-family: var(--serif);
+            font-size: clamp(18px, 2vw, 21px);
+            letter-spacing: 0.06em;
+            color: var(--deep);
+        }
+
+        /* 标题前的小菱形宝石 */
+        article.book-card h3::before {
+            content: "";
+            flex: none;
+            width: 7px;
+            height: 7px;
+            border-radius: 2px;
+            transform: rotate(45deg);
+            background-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.95),
+                        0 0 10px -2px var(--accent);
+        }
+
+        article.book-card .meta {
+            display: inline-block;
+            padding: 3px 10px;
+            margin-bottom: 12px;
+            font-size: 12.5px;
+            letter-spacing: 0.06em;
+            color: #9a6231;
+            background-color: rgba(192, 122, 63, 0.08);
+            border: 1px solid rgba(192, 122, 63, 0.18);
+            border-radius: 999px;
+        }
+
+        article.book-card p {
+            margin-bottom: 12px;
+            font-size: 14.5px;
+            line-height: 1.9;
+            color: var(--ink-soft);
+        }
+
+        article.book-card p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* 卡片内“查看详情”按钮 */
+        article.book-card a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 16px;
+            font-size: 13px;
+            letter-spacing: 0.08em;
+            color: #9a5f2c;
+            background-color: rgba(192, 122, 63, 0.08);
+            border: 1px solid rgba(192, 122, 63, 0.28);
+            border-radius: 999px;
+            transition: color 0.3s var(--ease),
+                        background-color 0.3s var(--ease),
+                        border-color 0.3s var(--ease),
+                        box-shadow 0.3s var(--ease),
+                        transform 0.3s var(--ease);
+        }
+
+        article.book-card a:hover,
+        article.book-card a:focus-visible {
+            color: #fffdf8;
+            background-color: #b4703a;
+            border-color: transparent;
+            box-shadow: 0 10px 20px -10px rgba(160, 88, 44, 0.85);
+            transform: translateX(2px);
+        }
+
+        /* ---------- 8. 侧边栏：吸顶阅读清单 ---------- */
+        aside.sidebar {
+            position: sticky;
+            top: 86px;
+            height: fit-content;
+            padding: clamp(18px, 2.4vw, 26px);
+            background-color: var(--cream);
+            background-image: linear-gradient(180deg, #fffdf9 0%, #fbf2e5 100%);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            animation: rise 0.8s var(--ease) 0.2s backwards;
+        }
+
+        aside.sidebar h3 {
+            position: relative;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            font-family: var(--serif);
+            font-size: 18px;
+            letter-spacing: 0.1em;
+            color: var(--deep);
+        }
+
+        aside.sidebar h3::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 44px;
+            height: 3px;
+            border-radius: 3px;
+            background-image: linear-gradient(90deg, var(--amber), var(--gold));
+        }
+
+        aside.sidebar ul {
+            list-style: none;
+        }
+
+        aside.sidebar li {
+            position: relative;
+            padding: 9px 0 9px 20px;
+            font-size: 14px;
+            color: var(--ink-soft);
+            border-bottom: 1px dashed rgba(107, 79, 58, 0.16);
+            transition: color 0.3s var(--ease),
+                        padding-left 0.3s var(--ease);
+        }
+
+        aside.sidebar li::before {
+            content: "";
+            position: absolute;
+            left: 4px;
+            top: 50%;
+            width: 6px;
+            height: 6px;
+            border-radius: 1.5px;
+            transform: translateY(-50%) rotate(45deg);
+            background-color: rgba(192, 122, 63, 0.55);
+            transition: background-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+        }
+
+        aside.sidebar li:last-child {
+            border-bottom: 0;
+        }
+
+        aside.sidebar li:hover {
+            color: var(--deep);
+            padding-left: 24px;
+        }
+
+        aside.sidebar li:hover::before {
+            background-color: var(--amber);
+            box-shadow: 0 0 8px rgba(192, 122, 63, 0.6);
+        }
+
+        aside.sidebar blockquote {
+            position: relative;
+            margin-top: 16px;
+            padding: 18px 18px 16px 20px;
+            background-image: linear-gradient(135deg, #f7ebda 0%, #f2e3cd 100%);
+            border-left: 3px solid var(--amber);
+            border-radius: 0 12px 12px 0;
+            font-family: var(--serif);
+            font-size: 14px;
+            line-height: 1.95;
+            color: #6a5442;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+
+        aside.sidebar blockquote::before {
+            content: "”";
+            position: absolute;
+            right: 8px;
+            bottom: -22px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 60px;
+            line-height: 1;
+            color: rgba(192, 122, 63, 0.16);
+            pointer-events: none;
+        }
+
+        /* ---------- 9. 页脚：顶部金色细线 ---------- */
+        footer.site-footer {
+            position: relative;
+            margin-top: clamp(36px, 5vw, 60px);
+            padding: clamp(24px, 3.4vw, 34px) 20px;
+            background-color: var(--deep);
+            background-image: linear-gradient(180deg, #4b3627 0%, #3b2a1e 100%);
+            color: #d9c6ae;
+            font-size: 13.5px;
+            letter-spacing: 0.05em;
+        }
+
+        footer.site-footer::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 3px;
+            background-image: linear-gradient(90deg, transparent 5%, var(--gold) 25%, #f0cf95 50%, var(--gold) 75%, transparent 95%);
+            opacity: 0.75;
+        }
+
+        footer.site-footer p:first-child {
+            margin-bottom: 6px;
+            color: #f0e2cf;
+            letter-spacing: 0.12em;
+        }
+
+        footer.site-footer p:last-child {
+            color: #a9927a;
+            font-size: 12.5px;
+            letter-spacing: 0.08em;
+        }
+
+        /* ---------- 10. 回到顶部按钮（纯 CSS，无需脚本） ---------- */
+        a.to-top {
+            position: fixed;
+            right: clamp(14px, 3vw, 28px);
+            bottom: clamp(14px, 3vw, 28px);
+            z-index: 60;
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            font-size: 17px;
+            line-height: 1;
+            color: #fff6e6;
+            background-image: linear-gradient(145deg, #8a6242, #5a402e);
+            border: 1px solid rgba(240, 207, 149, 0.35);
+            border-radius: 50%;
+            box-shadow: 0 12px 26px -12px rgba(43, 28, 17, 0.9);
+            transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+        }
+
+        a.to-top:hover,
+        a.to-top:focus-visible {
+            color: #fffdf8;
+            transform: translateY(-4px);
+            box-shadow: 0 18px 30px -12px rgba(43, 28, 17, 0.95);
+        }
+
+        /* ---------- 11. 细节：选中文字、滚动条、键盘焦点 ---------- */
+        ::selection {
+            background-color: #f0cf95;
+            color: #3a3229;
+        }
+
+        html {
+            scrollbar-color: #c9a97e #f3ece1;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background-color: #f3ece1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background-image: linear-gradient(180deg, #c49a6c, #a8764a);
+            border: 2px solid #f3ece1;
+            border-radius: 999px;
+        }
+
+        a:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 3px;
+            border-radius: 4px;
+        }
+
+        /* ---------- 12. 入场动画 ---------- */
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ---------- 13. 响应式补充 ---------- */
+        @media (max-width: 880px) {
+            main.container {
+                flex-direction: column;
+            }
+
+            aside.sidebar {
+                position: static;
+                top: auto;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 620px) {
+            .book-list {
+                grid-template-columns: 1fr;
+            }
+
+            nav.main-nav ul {
+                justify-content: flex-start;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+            }
+
+            nav.main-nav a {
+                padding: 14px 8px;
+                font-size: 14px;
+                letter-spacing: 0.08em;
+            }
+
+            header.site-header h1 {
+                letter-spacing: 0.18em;
+                text-indent: 0.18em;
+            }
+
+            a.to-top {
+                width: 38px;
+                height: 38px;
+                font-size: 15px;
+            }
+        }
+
+        /* 尊重系统的“减少动态效果”设置 */
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+            }
+        }
+
+        /* ---------- 14. 打印：关闭动效，保证内容完整输出 ---------- */
+        @media print {
+            *,
+            *::before,
+            *::after {
+                animation: none !important;
+                transition: none !important;
+                opacity: 1 !important;
+                box-shadow: none !important;
+            }
+
+            body {
+                background-image: none;
+                background-color: #fff;
+            }
+
+            header.site-header {
+                background-image: none;
+                background-color: #5a402e;
+            }
+
+            header.site-header::before,
+            header.site-header::after,
+            a.to-top {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body id="top">
+
+    <!-- ===== header：页头，站点名称与副标题 ===== -->
+    <header class="site-header">
+        <h1>书页之间</h1>
+        <p>在文字里遇见更大的世界 · 个人读书分享站</p>
+    </header>
+
+    <!-- ===== nav：导航栏，超链接跳转 ===== -->
+    <nav class="main-nav">
+        <ul>
+            <li><a href="index.html">首页</a></li>
+            <li><a href="book.html">好书详情</a></li>
+            <li><a href="#recommend">本周推荐</a></li>
+            <li><a href="#aside">阅读清单</a></li>
+        </ul>
+    </nav>
+
+    <!-- ===== main：页面主体，全站唯一 ===== -->
+    <main class="container">
+
+        <div class="content">
+
+            <!-- ===== section：站点简介板块 ===== -->
+            <section id="intro">
+                <h2>关于本站</h2>
+                <p>
+                    「书页之间」是一个纯静态的读书分享小站，记录我平时读过的好书、摘抄的句子与阅读心得。
+                    本站使用 HTML5 语义化标签与 CSS3 样式开发，不包含任何 JavaScript 脚本，页面简洁、加载轻快。
+                </p>
+            </section>
+
+            <!-- ===== section：本周推荐板块 ===== -->
+            <section id="recommend">
+                <h2>本周推荐</h2>
+
+                <div class="book-list">
+
+                    <!-- ===== article：第一本书，独立内容单元 ===== -->
+                    <article class="book-card">
+                        <h3>活着</h3>
+                        <p class="meta">作者：余华 · 长篇小说</p>
+                        <p>讲述福贵一生的起落与坚韧，在苦难中体会生命本身的重量与温度。</p>
+                        <p><a href="book.html">查看详情 →</a></p>
+                    </article>
+
+                    <!-- ===== article：第二本书 ===== -->
+                    <article class="book-card">
+                        <h3>平凡的世界</h3>
+                        <p class="meta">作者：路遥 · 现实主义长篇</p>
+                        <p>以孙少安、孙少平兄弟为主线，描绘普通人在时代洪流中奋斗与成长的故事。</p>
+                        <p><a href="book.html">查看详情 →</a></p>
+                    </article>
+
+                    <!-- ===== article：第三本书 ===== -->
+                    <article class="book-card">
+                        <h3>小王子</h3>
+                        <p class="meta">作者：圣埃克苏佩里 · 哲理童话</p>
+                        <p>一封写给大人的温柔情书，提醒我们用心去看，才能看清事物的本质。</p>
+                        <p><a href="book.html">查看详情 →</a></p>
+                    </article>
+
+                </div>
+            </section>
+
+        </div>
+
+        <!-- ===== aside：侧边栏，辅助信息 ===== -->
+        <aside class="sidebar" id="aside">
+            <h3>本月阅读清单</h3>
+            <ul>
+                <li>《活着》—— 已读完</li>
+                <li>《平凡的世界》—— 阅读中</li>
+                <li>《小王子》—— 待读</li>
+                <li>《百年孤独》—— 待读</li>
+            </ul>
+            <blockquote>
+                “读书不是为了应试，而是为了在迷茫时，内心仍有一盏灯。”
+            </blockquote>
+        </aside>
+
+    </main>
+
+    <!-- ===== footer：页脚，版权信息 ===== -->
+    <footer class="site-footer">
+        <p>© 2026 书页之间读书分享站 · 前端课程静态页面作业</p>
+        <p>本站为教学演示用途，图片均来自网络示例地址</p>
+    </footer>
+
+    <!-- 纯 CSS 回到顶部按钮 -->
+    <a class="to-top" href="#top" aria-label="回到顶部">↑</a>
+
+</body>
+</html>
